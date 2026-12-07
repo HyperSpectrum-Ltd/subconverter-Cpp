@@ -63,7 +63,7 @@ void vmessConstruct(Proxy &node, const std::string &group, const std::string &re
     node.TLSSecure = tls == "tls";
 }
 
-void vlessConstruct(Proxy &node, const std::string &group, const std::string &remarks, const std::string &add, const std::string &port, const std::string &id, const std::string &net, const std::string &cipher, const std::string &path, const std::string &host, const std::string &edge, const std::string &tls, const std::string &sni, const std::string &flow, const std::string &pbk, const std::string &sid, const std::string &spider, tribool udp, tribool tfo, tribool scv, tribool tls13, const std::string& underlying_proxy)
+void vlessConstruct(Proxy &node, const std::string &group, const std::string &remarks, const std::string &add, const std::string &port, const std::string &id, const std::string &net, const std::string &cipher, const std::string &path, const std::string &host, const std::string &edge, const std::string &tls, const std::string &sni, const std::string &flow, const std::string &pbk, const std::string &sid, const std::string &spider, tribool udp, tribool tfo, tribool scv, tribool tls13, const std::string& underlying_proxy, tribool support_mlkem)
 {
     commonConstruct(node, ProxyType::VLESS, group, remarks, add, port, udp, tfo, scv, tls13, underlying_proxy);
     node.UserId = id;
@@ -75,6 +75,7 @@ void vlessConstruct(Proxy &node, const std::string &group, const std::string &re
     node.PublicKey = pbk; // Reality Public Key
     node.ShortId = sid;   // Reality Short ID
     node.SpiderX = spider; // Reality SpiderX
+    node.SupportX25519MLKEM768 = support_mlkem; // Reality: 是否支持 x25519mlkem768
 
     if(net == "quic")
     {
@@ -1267,7 +1268,7 @@ void explodeClash(Node yamlnode, std::vector<Proxy> &nodes)
     std::string mieru_username, mieru_transport, mieru_multiplex; // mieru
 
     string_array dns_server;
-    tribool udp, tfo, scv;
+    tribool udp, tfo, scv, support_mlkem;
     Node singleproxy;
     uint32_t index = nodes.size();
     const std::string section = yamlnode["proxies"].IsDefined() ? "proxies" : "Proxy";
@@ -1285,6 +1286,11 @@ void explodeClash(Node yamlnode, std::vector<Proxy> &nodes)
         udp = safe_as<std::string>(singleproxy["udp"]);
         tfo = safe_as<std::string>(singleproxy["fast-open"]);
         scv = safe_as<std::string>(singleproxy["skip-cert-verify"]);
+        // reality 相关变量按节点重置，避免上一个节点的值串到下一个节点（尤其是非 reality 节点）
+        support_mlkem.clear();
+        public_key.clear();
+        auth.clear();
+        auth_str.clear();
         
         StringArray alpn_list;
         if(singleproxy["alpn"].IsSequence()) {
@@ -1376,6 +1382,7 @@ void explodeClash(Node yamlnode, std::vector<Proxy> &nodes)
                 singleproxy["reality-opts"]["public-key"] >>= public_key;
                 singleproxy["reality-opts"]["short-id"] >>= auth; // 复用 auth 变量暂存 short-id
                 singleproxy["reality-opts"]["spider-x"] >>= auth_str; // 复用 auth_str 变量暂存 spider-x
+                support_mlkem = safe_as<std::string>(singleproxy["reality-opts"]["support-x25519mlkem768"]);
             }
 
             // 3. 关键修复：传输层 (Network) 解析
@@ -1414,7 +1421,7 @@ void explodeClash(Node yamlnode, std::vector<Proxy> &nodes)
 
             // 4. 构造节点
             // 注意参数顺序：flow(up), public_key, short_id(auth), spider_x(auth_str)
-            vlessConstruct(node, group, ps, server, port, id, net, cipher, path, host, edge, tls, sni, up, public_key, auth, auth_str, udp, tfo, scv, tribool(), underlying_proxy);
+            vlessConstruct(node, group, ps, server, port, id, net, cipher, path, host, edge, tls, sni, up, public_key, auth, auth_str, udp, tfo, scv, tribool(), underlying_proxy, support_mlkem);
             
             if(!fingerprint.empty()) 
                 node.Fingerprint = fingerprint;

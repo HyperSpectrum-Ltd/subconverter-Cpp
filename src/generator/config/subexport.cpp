@@ -438,6 +438,10 @@ void proxyToClash(std::vector<Proxy> &nodes, YAML::Node &yamlnode, const ProxyGr
                 singleproxy["reality-opts"]["public-key"] = x.PublicKey;
                 if(!x.ShortId.empty()) singleproxy["reality-opts"]["short-id"] = x.ShortId;
                 if(!x.SpiderX.empty()) singleproxy["reality-opts"]["spider-x"] = x.SpiderX;
+                // Xray-core 26.9.8+ 要求 REALITY 客户端发送 X25519MLKEM768 key share，
+                // 未显式指定时默认输出 true，与 mihomo/FlClash 的 reality-opts.support-x25519mlkem768 对应
+                bool support_mlkem = x.SupportX25519MLKEM768.is_undef() ? true : x.SupportX25519MLKEM768.get();
+                singleproxy["reality-opts"]["support-x25519mlkem768"] = support_mlkem;
             } else {
                 if(!scv.is_undef()) singleproxy["skip-cert-verify"] = scv.get();
             }

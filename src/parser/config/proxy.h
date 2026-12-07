@@ -150,6 +150,7 @@ struct Proxy
     String ShortId;         // Reality shortId
     String SpiderX;         // Reality spiderX
     String RealityPublicKey;// Reality publicKey (可以复用 PublicKey，但为了区分建议明确或注释)
+    tribool SupportX25519MLKEM768; // Reality 是否支持 x25519mlkem768 密钥交换
 
     uint32_t CWND = 0;
 
