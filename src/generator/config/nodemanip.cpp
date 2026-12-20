@@ -12,6 +12,7 @@
 #include "utils/file_extra.h"
 #include "utils/logger.h"
 #include "utils/map_extra.h"
+#include "utils/age_decrypt.h"
 #include "utils/network.h"
 #include "utils/regexp.h"
 #include "utils/urlencode.h"
@@ -143,6 +144,16 @@ int addNodes(std::string link, std::vector<Proxy> &allNodes, int groupID, parse_
         if(startsWith(link, "surge:///install-config")) //surge config link
             link = urlDecode(getUrlArg(link, "url"));
         strSub = webGet(link, proxy, global.cacheSubscription, &extra_headers, request_headers);
+        // age-encryption decryption: if an age secret key is provided, decrypt age-encrypted content
+        if (parse_set.age_secret_key && !parse_set.age_secret_key->empty() && !strSub.empty())
+        {
+            std::string err;
+            std::string dec = ageDecrypt(strSub, *parse_set.age_secret_key, &err);
+            if (!dec.empty())
+                strSub = dec;
+            else if (!err.empty())
+                writeLog(LOG_TYPE_WARN, "age decrypt failed: " + err);
+        }
         /*
         if(strSub.size() == 0)
         {

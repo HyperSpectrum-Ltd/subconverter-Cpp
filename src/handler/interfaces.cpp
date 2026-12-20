@@ -23,6 +23,8 @@
 #include "utils/string_hash.h"
 #include "utils/system.h"
 #include "utils/urlencode.h"
+#include "utils/age_decrypt.h"
+#include "utils/age_encrypt.h"
 #include "interfaces.h"
 #include "multithread.h"
 #include "settings.h"
@@ -334,6 +336,8 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS)
     std::string argCustomGroups = urlSafeBase64Decode(getUrlArg(argument, "groups")), argCustomRulesets = urlSafeBase64Decode(getUrlArg(argument, "ruleset")), argExternalConfig = getUrlArg(argument, "config");
     std::string argDeviceID = getUrlArg(argument, "dev_id"), argFilename = getUrlArg(argument, "filename"), argUpdateInterval = getUrlArg(argument, "interval"), argUpdateStrict = getUrlArg(argument, "strict");
     std::string argRenames = getUrlArg(argument, "rename"), argFilterScript = getUrlArg(argument, "filter_script");
+    std::string argAgeKey = getUrlArg(argument, "agekey");
+    std::string argAge = getUrlArg(argument, "age");
 
     /// switches with default value
     tribool argUpload = getUrlArg(argument, "upload"), argEmoji = getUrlArg(argument, "emoji"), argAddEmoji = getUrlArg(argument, "add_emoji"), argRemoveEmoji = getUrlArg(argument, "remove_emoji");
@@ -610,6 +614,7 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS)
     parse_set.sub_info = &subInfo;
     parse_set.authorized = authorized;
     parse_set.request_header = &request.headers;
+    parse_set.age_secret_key = &argAgeKey;
     parse_set.js_runtime = ext.js_runtime;
     parse_set.js_context = ext.js_context;
 
@@ -955,6 +960,16 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS)
         writeLog(0, "Generate target: Unspecified", LOG_LEVEL_INFO);
         *status_code = 500;
         return "Unrecognized target";
+    }
+    // age-encryption output: encrypt generated config for the given recipient public key
+    if(!argAge.empty() && (argTarget == "clash" || argTarget == "clashr"))
+    {
+        std::string err;
+        std::string enc = ageEncrypt(output_content, argAge, &err);
+        if(!enc.empty())
+            output_content = enc;
+        else if(!err.empty())
+            writeLog(0, "age encrypt failed: " + err, LOG_LEVEL_ERROR);
     }
     writeLog(0, "Generate completed.", LOG_LEVEL_INFO);
     if(!argFilename.empty())
