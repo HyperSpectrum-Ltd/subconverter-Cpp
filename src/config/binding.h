@@ -284,7 +284,7 @@ namespace INIBinding
                     start_i = 3;
                 }
 
-                if(conf.Type == ProxyGroupType::URLTest || conf.Type == ProxyGroupType::LoadBalance || conf.Type == ProxyGroupType::Fallback || conf.Type == ProxyGroupType::Bond)
+                if(conf.Type == ProxyGroupType::URLTest || conf.Type == ProxyGroupType::LoadBalance || conf.Type == ProxyGroupType::Fallback)
                 {
                     if(rules_upper_bound < 5)
                         continue;
@@ -321,6 +321,9 @@ namespace INIBinding
                         else if(key == "async-writes") conf.AsyncWrites = (val == "true");
                         else if(key == "fingerprint-jitter") conf.FingerprintJitter = (val == "true");
                         else if(key == "upstream") conf.UpstreamJson = val;
+                        else if(key == "url") conf.Url = val;
+                        else if(key == "interval") conf.Interval = std::stoi(val);
+                        else if(key == "timeout") conf.Timeout = std::stoi(val);
                         else if(key == "servers") {
                             StrArray lst = split(val, ",");
                             conf.Servers.reserve(conf.Servers.size() + lst.size());
