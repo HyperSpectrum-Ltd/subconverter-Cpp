@@ -9,6 +9,7 @@
 #include "regmatch.h"
 #include "ruleset.h"
 #include "utils/logger.h"
+#include "toml_json.h"
 
 namespace toml
 {
@@ -74,6 +75,40 @@ namespace toml
                     conf.Lazy = find_or<bool>(v, "lazy", false);
                 if(v.contains("evaluate-before-use"))
                     conf.EvaluateBeforeUse = find_or(v, "evaluate-before-use", conf.EvaluateBeforeUse.get());
+                break;
+            case "bond"_hash:
+                conf.Type = ProxyGroupType::Bond;
+                conf.Server = find_or<String>(v, "server", "");
+                if(v.contains("servers"))
+                    conf.Servers = find_or<StrArray>(v, "servers", {});
+                if(v.contains("upstream")) {
+                    auto uv = find(v, "upstream");
+                    if (uv.is_string())
+                        conf.UpstreamJson = uv.as_string();
+                    else
+                        conf.UpstreamJson = tomlToJson(uv);
+                }
+                conf.MinPaths = find_or<Integer>(v, "min-paths", 0);
+                conf.MaxPaths = find_or<Integer>(v, "max-paths", 0);
+                conf.GainThreshold = find_or<double>(v, "gain-threshold", 0);
+                conf.MinScore = find_or<double>(v, "min-score", 0);
+                conf.ExploreInterval = find_or<Integer>(v, "explore-interval", 0);
+                conf.SaturationMbps = find_or<double>(v, "saturation-mbps", 0);
+                conf.ChunkSize = find_or<Integer>(v, "chunk-size", 0);
+                if(v.contains("adaptive-window"))
+                    conf.AdaptiveWindow = find_or<bool>(v, "adaptive-window", true);
+                if(v.contains("session-pool"))
+                    conf.SessionPool = find_or<bool>(v, "session-pool", true);
+                if(v.contains("async-writes"))
+                    conf.AsyncWrites = find_or<bool>(v, "async-writes", true);
+                if(v.contains("fingerprint-jitter"))
+                    conf.FingerprintJitter = find_or<bool>(v, "fingerprint-jitter", true);
+                conf.Secret = find_or<String>(v, "secret", "");
+                if(v.contains("url"))
+                    conf.Url = find_or<String>(v, "url", "");
+                if(v.contains("interval"))
+                    conf.Interval = find_or<Integer>(v, "interval", 0);
+                // timeout handled by the global find_or below
                 break;
             default:
                 throw serialization_error(format_error("Proxy Group has unsupported type!", v.at("type").location(), "should be one of following: select, url-test, load-balance, fallback, relay, ssid"), v.at("type").location());
@@ -234,6 +269,9 @@ namespace INIBinding
                 case "smart"_hash:
                     conf.Type = ProxyGroupType::Smart;
                     break;
+                case "bond"_hash:
+                    conf.Type = ProxyGroupType::Bond;
+                    break;
                 default:
                     continue;
                 }
@@ -246,7 +284,7 @@ namespace INIBinding
                     start_i = 3;
                 }
 
-                if(conf.Type == ProxyGroupType::URLTest || conf.Type == ProxyGroupType::LoadBalance || conf.Type == ProxyGroupType::Fallback)
+                if(conf.Type == ProxyGroupType::URLTest || conf.Type == ProxyGroupType::LoadBalance || conf.Type == ProxyGroupType::Fallback || conf.Type == ProxyGroupType::Bond)
                 {
                     if(rules_upper_bound < 5)
                         continue;
@@ -262,6 +300,32 @@ namespace INIBinding
                         string_array list = split(vArray[i].substr(11), ",");
                         conf.UsingProvider.reserve(conf.UsingProvider.size() + list.size());
                         std::move(list.begin(), list.end(), std::back_inserter(conf.UsingProvider));
+                    }
+                    else if(vArray[i].find('=') != std::string::npos && conf.Type == ProxyGroupType::Bond)
+                    {
+                        std::string token = vArray[i];
+                        size_t eq = token.find('=');
+                        std::string key = token.substr(0, eq);
+                        std::string val = token.substr(eq + 1);
+                        if(key == "server") conf.Server = val;
+                        else if(key == "min-paths") conf.MinPaths = std::stoi(val);
+                        else if(key == "max-paths") conf.MaxPaths = std::stoi(val);
+                        else if(key == "gain-threshold") conf.GainThreshold = std::stod(val);
+                        else if(key == "min-score") conf.MinScore = std::stod(val);
+                        else if(key == "explore-interval") conf.ExploreInterval = std::stoi(val);
+                        else if(key == "saturation-mbps") conf.SaturationMbps = std::stod(val);
+                        else if(key == "chunk-size") conf.ChunkSize = std::stoi(val);
+                        else if(key == "secret") conf.Secret = val;
+                        else if(key == "adaptive-window") conf.AdaptiveWindow = (val == "true");
+                        else if(key == "session-pool") conf.SessionPool = (val == "true");
+                        else if(key == "async-writes") conf.AsyncWrites = (val == "true");
+                        else if(key == "fingerprint-jitter") conf.FingerprintJitter = (val == "true");
+                        else if(key == "upstream") conf.UpstreamJson = val;
+                        else if(key == "servers") {
+                            StrArray lst = split(val, ",");
+                            conf.Servers.reserve(conf.Servers.size() + lst.size());
+                            std::move(lst.begin(), lst.end(), std::back_inserter(conf.Servers));
+                        }
                     }
                     else
                         conf.Proxies.emplace_back(std::move(vArray[i]));

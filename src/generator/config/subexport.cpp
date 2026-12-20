@@ -788,6 +788,48 @@ void proxyToClash(std::vector<Proxy> &nodes, YAML::Node &yamlnode, const ProxyGr
             if(x.Tolerance > 0)
                 singlegroup["tolerance"] = x.Tolerance;
             break;
+        case ProxyGroupType::Bond:
+            if(!x.Server.empty())
+                singlegroup["server"] = x.Server;
+            if(!x.Servers.empty())
+                singlegroup["servers"] = x.Servers;
+            if(!x.UpstreamJson.empty()) {
+                try {
+                    singlegroup["upstream"] = YAML::Load(x.UpstreamJson);
+                } catch (...) {
+                }
+            }
+            if(x.MinPaths > 0)
+                singlegroup["min-paths"] = x.MinPaths;
+            if(x.MaxPaths > 0)
+                singlegroup["max-paths"] = x.MaxPaths;
+            if(x.GainThreshold > 0)
+                singlegroup["gain-threshold"] = x.GainThreshold;
+            if(x.MinScore > 0)
+                singlegroup["min-score"] = x.MinScore;
+            if(x.ExploreInterval > 0)
+                singlegroup["explore-interval"] = x.ExploreInterval;
+            if(x.SaturationMbps > 0)
+                singlegroup["saturation-mbps"] = x.SaturationMbps;
+            if(x.ChunkSize > 0)
+                singlegroup["chunk-size"] = x.ChunkSize;
+            if(!x.AdaptiveWindow.is_undef())
+                singlegroup["adaptive-window"] = x.AdaptiveWindow.get();
+            if(!x.SessionPool.is_undef())
+                singlegroup["session-pool"] = x.SessionPool.get();
+            if(!x.AsyncWrites.is_undef())
+                singlegroup["async-writes"] = x.AsyncWrites.get();
+            if(!x.FingerprintJitter.is_undef())
+                singlegroup["fingerprint-jitter"] = x.FingerprintJitter.get();
+            if(!x.Secret.empty())
+                singlegroup["secret"] = x.Secret;
+            if(!x.Url.empty())
+                singlegroup["url"] = x.Url;
+            if(x.Interval > 0)
+                singlegroup["interval"] = x.Interval;
+            if(x.Timeout > 0)
+                singlegroup["timeout"] = x.Timeout;
+            break;
         default:
             continue;
         }

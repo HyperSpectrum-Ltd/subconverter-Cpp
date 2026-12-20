@@ -11,7 +11,8 @@ enum class ProxyGroupType
     LoadBalance,
     Relay,
     SSID,
-    Smart
+    Smart,
+    Bond
 };
 
 enum class BalanceStrategy
@@ -36,6 +37,23 @@ struct ProxyGroupConfig
     Boolean Persistent;
     Boolean EvaluateBeforeUse;
 
+    // Bond-specific fields (only meaningful when Type == Bond)
+    String Server;
+    StrArray Servers;
+    String UpstreamJson;
+    Integer MinPaths = 0;
+    Integer MaxPaths = 0;
+    double GainThreshold = 0;
+    double MinScore = 0;
+    Integer ExploreInterval = 0;
+    double SaturationMbps = 0;
+    Integer ChunkSize = 0;
+    Boolean AdaptiveWindow;
+    Boolean SessionPool;
+    Boolean AsyncWrites;
+    Boolean FingerprintJitter;
+    String Secret;
+
     String TypeStr() const
     {
         switch(Type)
@@ -47,6 +65,7 @@ struct ProxyGroupConfig
             case ProxyGroupType::Relay: return "relay";
             case ProxyGroupType::SSID: return "ssid";
             case ProxyGroupType::Smart: return "smart";
+            case ProxyGroupType::Bond: return "bond";
         }
         return "";
     }
