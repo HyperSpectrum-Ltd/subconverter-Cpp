@@ -821,8 +821,10 @@ void proxyToClash(std::vector<Proxy> &nodes, YAML::Node &yamlnode, const ProxyGr
                 singlegroup["async-writes"] = x.AsyncWrites.get();
             if(!x.FingerprintJitter.is_undef())
                 singlegroup["fingerprint-jitter"] = x.FingerprintJitter.get();
-            if(!x.Secret.empty())
+            if(!x.Secret.empty() && x.Secret != "BOND_SECRET_PLACEHOLDER" && x.Secret != "YOUR_SECRET_HERE")
                 singlegroup["secret"] = x.Secret;
+            else if(!ext.bond_secret.empty())
+                singlegroup["secret"] = ext.bond_secret;
             if(!x.Url.empty())
                 singlegroup["url"] = x.Url;
             if(x.Interval > 0)

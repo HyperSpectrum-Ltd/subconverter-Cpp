@@ -50,6 +50,7 @@ struct Settings
     bool clashUseNewField = false, singBoxAddClashModes = true;
     std::string clashProxiesStyle = "flow", clashProxyGroupsStyle = "block";
     std::string proxyConfig, proxyRuleset, proxySubscription;
+    std::string bondSecret;  // server-side default bond secret (injected into bond groups)
     int updateInterval = 0;
     std::string sortScript, filterScript;
 

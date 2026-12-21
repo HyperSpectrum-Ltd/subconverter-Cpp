@@ -614,6 +614,7 @@ void readTOMLConf(toml::value &root)
                   "proxy_config", global.proxyConfig,
                   "proxy_ruleset", global.proxyRuleset,
                   "proxy_subscription", global.proxySubscription,
+                  "bond_secret", global.bondSecret,
                   "append_proxy_type", global.appendType,
                   "reload_conf_on_request", global.reloadConfOnRequest
     );
@@ -857,6 +858,7 @@ void readConf()
     ini.get_bool_if_exist("append_proxy_type", global.appendType);
     ini.get_if_exist("proxy_config", global.proxyConfig);
     ini.get_if_exist("proxy_ruleset", global.proxyRuleset);
+    ini.get_if_exist("bond_secret", global.bondSecret);
     ini.get_if_exist("proxy_subscription", global.proxySubscription);
     ini.get_bool_if_exist("reload_conf_on_request", global.reloadConfOnRequest);
 

@@ -345,6 +345,7 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS)
             argAgeKey = envKey;
     }
     std::string argAge = getUrlArg(argument, "age");
+    std::string argBondSecret = getUrlArg(argument, "bond_secret");
 
     /// switches with default value
     tribool argUpload = getUrlArg(argument, "upload"), argEmoji = getUrlArg(argument, "emoji"), argAddEmoji = getUrlArg(argument, "add_emoji"), argRemoveEmoji = getUrlArg(argument, "remove_emoji");
@@ -431,6 +432,7 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS)
     ext.tls13.define(argTLS13).define(global.TLS13Flag);
 
     ext.sort_flag = argSort.get(global.enableSort);
+    ext.bond_secret = !argBondSecret.empty() ? argBondSecret : global.bondSecret;
     argUseSortScript.define(!global.sortScript.empty());
     if(ext.sort_flag && argUseSortScript)
         ext.sort_script = global.sortScript;
