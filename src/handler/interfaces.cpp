@@ -2,6 +2,7 @@
 #include <string>
 #include <mutex>
 #include <numeric>
+#include <cstdlib>
 
 #include <yaml-cpp/yaml.h>
 
@@ -337,6 +338,12 @@ std::string subconverter(RESPONSE_CALLBACK_ARGS)
     std::string argDeviceID = getUrlArg(argument, "dev_id"), argFilename = getUrlArg(argument, "filename"), argUpdateInterval = getUrlArg(argument, "interval"), argUpdateStrict = getUrlArg(argument, "strict");
     std::string argRenames = getUrlArg(argument, "rename"), argFilterScript = getUrlArg(argument, "filter_script");
     std::string argAgeKey = getUrlArg(argument, "agekey");
+    if(argAgeKey.empty())
+    {
+        const char *envKey = std::getenv("AGE_SECRET_KEY");
+        if(envKey && envKey[0] != '\0')
+            argAgeKey = envKey;
+    }
     std::string argAge = getUrlArg(argument, "age");
 
     /// switches with default value
